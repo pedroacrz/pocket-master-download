@@ -1517,9 +1517,12 @@ function pmTunerToggle() {
   PMT.on = !PMT.on; PMT.n = 0;
   try {
     /* V71: o que muda o ecrã é o MIDI normal do manual (MIDI LIST): CC 58 "TUNER ON/OFF", 0–63 desliga, 64–127 liga (canal 1).
-       O 0x15/0x16 (da app oficial) fica a seguir, só para a pedaleira mandar as notas para a app. */
+       V104: o CC58 só muda o ecrã da pedaleira — para ela mandar as notas de volta por MIDI (SysEx 0x15),
+       é preciso também pedir isso explicitamente, como a app oficial faz (setGlobalTuner/quitGlobalTuner). */
     pmEnqueue(PMT.on ? 'b03a7f' : 'b03a00', PMT.on ? 'afinador CC58 ligar' : 'afinador CC58 desligar');
-    pmLog(PMT.on ? 'Afinador da pedaleira: ligado (MIDI CC 58 = 127)' : 'Afinador da pedaleira: desligado (MIDI CC 58 = 0)');
+    pmEnqueue(PMT.on ? pmBuild(0x11, 0x15, [...pmU32(0x15), ...pmU32(1)]) : pmBuild(0x11, 0x16, [...pmU32(0x16)]),
+      PMT.on ? 'afinador setGlobalTuner' : 'afinador quitGlobalTuner');
+    pmLog(PMT.on ? 'Afinador da pedaleira: ligado (MIDI CC 58 = 127 + setGlobalTuner)' : 'Afinador da pedaleira: desligado (MIDI CC 58 = 0 + quitGlobalTuner)');
   } catch (e) { pmLog('Afinador da pedaleira: ' + e.message, true); PMT.on = false; }
   pmTunerUI(); if (PMT.on) $('pmTunerInfo').textContent = 'ligado — vê a nota no ecrã da pedaleira';
 }
