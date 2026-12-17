@@ -729,7 +729,7 @@ html:not(.light) #aiSec { background-color: #0a0a0a !important; }
                         <i class="fa-solid fa-wand-magic-sparkles"></i> Assistente IA Integrado (Cloud LLM)
                     </div>
                     <p class="text-slate-300 text-sm mb-4">
-                        Indica a banda, a música e a guitarra ou o baixo que vais tocar. O preset é criado só com os modelos e parâmetros da pedaleira, adaptado ao teu instrumento e explicado passo a passo.
+                        Indica a banda e a música. O preset é criado só com os modelos e parâmetros da pedaleira.
                     </p>
 
                     <div class="space-y-3">
@@ -737,9 +737,12 @@ html:not(.light) #aiSec { background-color: #0a0a0a !important; }
 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
 <input type="text" id="aiArtist" placeholder="Banda / artista (ex: Dire Straits)" class="w-full bg-slate-950/80 text-white placeholder-slate-500 rounded-xl px-4 py-3 border border-slate-700 focus:border-orange-500 focus:outline-none text-sm">
 <input type="text" id="aiSong" placeholder="Música (ex: Sultans of Swing)" class="w-full bg-slate-950/80 text-white placeholder-slate-500 rounded-xl px-4 py-3 border border-slate-700 focus:border-orange-500 focus:outline-none text-sm"></div>
-<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+<details class="bg-slate-950/60 border border-slate-800 rounded-xl p-3 text-xs text-slate-300">
+<summary class="cursor-pointer font-semibold text-orange-300"><i class="fa-solid fa-guitar"></i> Guitarra ou baixo (opcional)</summary>
+<div class="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-3">
 <select id="aiGuitar" onchange="aiGuitarSave()" title="Que guitarra ou baixo vais usar? A IA ajusta o ganho, a equalização e o captador a ele. Se escolheres um baixo, a IA cria um timbre de baixo." class="w-full bg-slate-950/80 text-white rounded-xl px-4 py-3 border border-slate-700 focus:border-orange-500 focus:outline-none text-sm"><option value="">Guitarra: não sei / qualquer</option><optgroup label="Guitarra"><option value="strat">Tipo Stratocaster — 3 single-coil (SSS)</option><option value="hss">Tipo Strat HSS — humbucker na ponte + 2 single-coil</option><option value="tele">Tipo Telecaster — 2 single-coil</option><option value="lp">Tipo Les Paul / SG — 2 humbuckers</option><option value="hh">Superstrat / metal — 2 humbuckers de alto ganho</option><option value="p90">Com P-90 (ex.: Les Paul Junior, SG Special)</option><option value="semi">Semi-acústica / hollow (ex.: ES-335) — humbuckers</option><option value="jazz">Jazzmaster / Jaguar — single-coil largos</option><option value="active">Captadores ativos (ex.: EMG)</option><option value="acoustic">Acústica / eletroacústica com captação piezo</option><option value="baritone">Barítono ou 7/8 cordas</option></optgroup><optgroup label="Baixo (timbre para baixo elétrico)"><option value="bass_p">Baixo tipo Precision — 1 captador split-coil</option><option value="bass_j">Baixo tipo Jazz Bass — 2 single-coil</option><option value="bass_pj">Baixo PJ — Precision + Jazz</option><option value="bass_mm">Baixo tipo Music Man — humbucker ativo</option><option value="bass_act">Baixo ativo de 5/6 cordas (ex.: Ibanez SR)</option><option value="bass_short">Baixo de escala curta / Hofner / Mustang</option><option value="bass_any">Baixo: não sei / qualquer</option></optgroup></select>
 <input type="text" id="aiGuitarModel" oninput="aiGuitarSave()" maxlength="60" placeholder="Modelo do teu instrumento (opcional, ex: Squier Classic Vibe Strat)" class="w-full bg-slate-950/80 text-white placeholder-slate-500 rounded-xl px-4 py-3 border border-slate-700 focus:border-orange-500 focus:outline-none text-sm"></div>
+</details>
 <div class="flex flex-col sm:flex-row gap-3">
 <button type="button" onclick="applyKnownTone()" title="Procura na biblioteca da app um timbre já afinado para esta banda/música e aplica-o já (e envia para a pedaleira, se estiver ligada) — sem IA, sem chave, instantâneo." class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-5 py-3 rounded-xl flex items-center justify-center gap-2 text-sm"><i class="fa-solid fa-bolt"></i> Aplicar da biblioteca</button>
 <button type="button" onclick="copyPrompt()" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-semibold px-5 py-3 rounded-xl flex items-center justify-center gap-2 text-sm"><i class="fa-solid fa-copy"></i> Copiar pedido para a AI</button>
