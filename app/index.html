@@ -806,6 +806,10 @@ html:not(.light) #aiSec { background-color: #0a0a0a !important; }
                             <i class="fa-solid fa-circle-dot text-orange-500 mt-0.5 text-[10px]"></i>
                             <div><strong class="text-white">Timbre & Dica FRFR:</strong> <span id="suggTone">Aberto a 10. Coluna FRFR linear: sem coloração extra de colunas de guitarra tradicionais.</span></div>
                         </div>
+                        <div id="suggTuningRow" class="hidden flex items-start gap-2">
+                            <i class="fa-solid fa-circle-dot text-emerald-500 mt-0.5 text-[10px]"></i>
+                            <div><strong class="text-white">Afinação:</strong> <span id="suggTuning"></span> <button type="button" onclick="showPage('afinador')" class="ml-1 text-[10px] text-emerald-400 underline">abrir no Afinador</button></div>
+                        </div>
                     </div>
                 </div>
 
@@ -1391,6 +1395,7 @@ function normPreset(p, i, warns) {
     title: String(p.title || 'Preset ' + (i + 1)), artist: String(p.artist || ''), song: String(p.song || ''),
     category: CATS.includes(p.category) ? p.category : 'AI Generated', description: String(p.description || ''), notes: String(p.notes || ''),
     guitarTip: { pickup: pkTxt || 'Sugestão automática pelo tipo de som.', volume: String(g.volume || '10'), tone: String(g.tone || '10'), pos, posUser: !!g.posUser },
+    tuning: typeof p.tuning === 'string' ? p.tuning.slice(0, 20) : '',
     chainOrder: ord, chain, devVol: Number.isFinite(Number(p.devVol)) && p.devVol !== null && p.devVol !== '' ? Number(p.devVol) : undefined
   };
 }
@@ -4187,7 +4192,7 @@ const b64u = u8 => { let s = ''; for (let i = 0; i < u8.length; i += 0x8000) s +
 const unb64u = s => { s = s.replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '='; const b = atob(s), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; };
 async function zPipe(u8, stream) { return new Uint8Array(await new Response(new Blob([u8]).stream().pipeThrough(stream)).arrayBuffer()); }
 async function shareEncode(p) {
-  const o = { v: 1, t: p.title, a: p.artist, s: p.song, c: p.category, d: p.description, n: p.notes, g: p.guitarTip, ch: p.chain, o: p.chainOrder, vo: p.devVol };
+  const o = { v: 1, t: p.title, a: p.artist, s: p.song, c: p.category, d: p.description, n: p.notes, g: p.guitarTip, ch: p.chain, o: p.chainOrder, vo: p.devVol, tu: p.tuning };
   const raw = new TextEncoder().encode(JSON.stringify(o));
   return 'PM1.' + b64u(window.CompressionStream ? await zPipe(raw, new CompressionStream('deflate-raw')) : raw) + (window.CompressionStream ? '' : '.r');
 }
@@ -4196,7 +4201,7 @@ async function shareDecode(code) {
   const m = /^PM1\.([A-Za-z0-9_-]+)(\.r)?$/.exec(code); if (!m) throw new Error('código de partilha inválido');
   let u = unb64u(m[1]); if (!m[2]) u = await zPipe(u, new DecompressionStream('deflate-raw'));
   const o = JSON.parse(new TextDecoder().decode(u)); if (!o || o.v !== 1 || !o.ch) throw new Error('código de partilha inválido');
-  return normPreset({ id: 'share_' + Date.now(), title: o.t, artist: o.a, song: o.s, category: o.c, description: o.d, notes: o.n, guitarTip: o.g, chain: o.ch, chainOrder: o.o, devVol: o.vo }, 0, []);
+  return normPreset({ id: 'share_' + Date.now(), title: o.t, artist: o.a, song: o.s, category: o.c, description: o.d, notes: o.n, guitarTip: o.g, chain: o.ch, chainOrder: o.o, devVol: o.vo, tuning: o.tu }, 0, []);
 }
 const shareBase = () => location.href.split('#')[0];
 async function shareOpen() {
@@ -4572,6 +4577,9 @@ function loadPresetToEditor(id) {
   $('editorTitle').value = p.title; $('editorArtist').value = p.artist; $('editorSong').value = p.song;
   $('editorCategory').value = p.category; $('editorDescription').value = p.description; showPresetVolume(p);
   $('suggPickup').textContent = p.guitarTip.pickup; renderPickup(p); $('suggVolume').textContent = p.guitarTip.volume; $('suggTone').textContent = p.guitarTip.tone + ' (FRFR linear)';
+  const tun = p.tuning && [...FT_TUNINGS.guitar, ...FT_TUNINGS.bass].find(t => t[0] === p.tuning);
+  $('suggTuningRow').classList.toggle('hidden', !tun);
+  if (tun) $('suggTuning').textContent = UI.lang === 'en' ? tun[2] : tun[1];
   renderSignalChain(p); renderModulesGrid(p); renderHowTo(p); renderPresetList();
 }
 function chainUnits(o) { const u = []; o.forEach(k => { if (!EFFECTS_DATABASE[k].lockPos) u.push(k); else if (!u.includes('CORE')) u.push('CORE'); }); return u; }
@@ -4815,7 +4823,7 @@ function applyAIJson(text, src) {
   const isBass = o.category === 'Bass' || (src !== 'hist' && aiIsBass() && !!(o.chain && o.chain.AMP && BASS_ONLY.includes(o.chain.AMP.model)));
   const p = normPreset({ id: 'ai_' + Date.now(), title: [artist, song].filter(Boolean).join(' – ') || 'Timbre IA', artist, song,
     category: isBass ? 'Bass' : CATS.includes(o.category) && o.category !== 'Bass' ? o.category : 'AI Generated', description: o.description, notes: o.notes,
-    guitarTip: { pos: g.position || g.pos, pickup: g.pickup, volume: g.volume, tone: g.tone }, chain: o.chain }, 0, warns);
+    guitarTip: { pos: g.position || g.pos, pickup: g.pickup, volume: g.volume, tone: g.tone }, tuning: o.tuning, chain: o.chain }, 0, warns);
   if (!o.chain) throw new Error('O JSON não tem o campo "chain".');
   /* V86: sufixo do baixo na língua da app (PT " (baixo)" / EN " (bass)") */
   if (isBass && !/baixo|bass/i.test(p.title)) p.title += UI.lang === 'en' ? ' (bass)' : ' (baixo)';
