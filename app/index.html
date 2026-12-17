@@ -425,7 +425,7 @@ html.light [class*="shadow-orange-500/"] { --tw-shadow-color: rgba(22,163,74,.25
 html.light .pk-box.pk-on::after { background: #16a34a !important; color: #fff !important; }
 </style>
 </head>
-<script>document.documentElement.classList.add('light'); document.documentElement.style.colorScheme = 'light';</script>
+<script>(function(){var t='light';try{var c=JSON.parse(localStorage.getItem('pm_ui')||'{}');if(c.theme==='dark')t='dark';}catch(e){}document.documentElement.classList.toggle('light', t==='light');document.documentElement.style.colorScheme=t;})();</script>
 <body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col justify-between">
 
     <!-- HEADER / NAVBAR -->
@@ -452,6 +452,7 @@ html.light .pk-box.pk-on::after { background: #16a34a !important; color: #fff !i
                         <button id="uiLang_en" type="button" onclick="uiSetLang('en')" class="h-7 px-2.5 rounded-md text-[11px] font-extrabold">EN</button>
                     </div>
                 </div>
+                <button id="uiTheme" type="button" onclick="uiToggleTheme()" title="Mudar entre tema claro e escuro" class="h-9 w-9 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 flex items-center justify-center shrink-0"><i class="fa-solid fa-moon"></i></button>
                 <div class="relative shrink-0">
                     <button id="hdrMoreBtn" type="button" onclick="hdrMenu(event)" title="Mais opções: backup, restaurar, exportar e importar" aria-haspopup="menu" aria-expanded="false" class="h-9 w-9 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 flex items-center justify-center"><i class="fa-solid fa-ellipsis-vertical"></i></button>
                     <div id="hdrMenu" role="menu" class="hidden absolute right-0 top-full mt-2 w-72 max-w-[calc(100vw-1.5rem)] bg-slate-900 border border-slate-700 rounded-xl shadow-2xl p-1.5 z-50">
@@ -3903,12 +3904,12 @@ function uiSetLang(l) {
   try { ckState(CK.inp ? (UI.lang === 'en' ? 'Connected: ' : 'Ligado: ') + (CK.ok ? 'Chocolate Plus (' + CK.ident + ')' : CK.inp.name) : ckL('Desligado', 'Disconnected'), CK.inp ? true : undefined); ckMapRender(); ckEdRender(); ckUI(); } catch (e) {}
 }
 function uiSetTheme(t) {
-  /* V100: app agora é sempre tema claro, sem alternância para escuro */
-  UI.theme = 'light'; uiSave();
-  document.documentElement.classList.add('light');
-  document.documentElement.style.colorScheme = 'light';
+  UI.theme = (t === 'dark') ? 'dark' : 'light'; uiSave();
+  document.documentElement.classList.toggle('light', UI.theme === 'light');
+  document.documentElement.style.colorScheme = UI.theme;
   uiControls();
 }
+function uiToggleTheme() { uiSetTheme(UI.theme === 'light' ? 'dark' : 'light'); }
 function uiControls() {
   const on = 'bg-orange-500 text-slate-950', off = 'text-slate-300 hover:text-white';
   ['pt', 'en'].forEach(l => { const b = $('uiLang_' + l); if (b) { b.className = 'h-7 px-2.5 rounded-md text-[11px] font-extrabold transition ' + (UI.lang === l ? on : off); b.setAttribute('aria-pressed', String(UI.lang === l)); } });
@@ -3923,7 +3924,8 @@ function uiControls() {
 })();
 function uiInit() {
   uiLoad(); trBuildFrag();
-  document.documentElement.classList.add('light'); document.documentElement.style.colorScheme = 'light';
+  document.documentElement.classList.toggle('light', UI.theme === 'light');
+  document.documentElement.style.colorScheme = UI.theme;
   trObserve(); uiControls();
   if (UI.lang === 'en') uiSetLang('en');
 }
