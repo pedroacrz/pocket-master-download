@@ -678,6 +678,35 @@ html:not(.light) #aiSec { background-color: #0a0a0a !important; }
                             <label class="text-[10px] uppercase font-bold tracking-wider text-slate-500 block mb-1">Descrição</label>
                             <input type="text" id="editorDescription" oninput="updateMeta('description',this.value)" placeholder="Dicas de timbre..." class="bg-slate-950 text-xs text-white px-3 py-2 rounded-lg border border-slate-800 focus:border-orange-500 focus:outline-none w-full">
                         </div>
+                        <div>
+                            <label class="text-[10px] uppercase font-bold tracking-wider text-slate-500 block mb-1">Afinação</label>
+                            <select id="editorTuning" onchange="updateMeta('tuning',this.value); renderSuggTuning(cur())" class="bg-slate-950 text-xs text-white px-3 py-2 rounded-lg border border-slate-800 focus:border-orange-500 focus:outline-none w-full">
+                                <option value="">— não definida —</option>
+                                <optgroup label="Guitarra">
+                                    <option value="std">Standard (Mi Lá Ré Sol Si Mi)</option>
+                                    <option value="half">Meio-tom abaixo (Mi♭)</option>
+                                    <option value="full">Um tom abaixo (Ré)</option>
+                                    <option value="dropd">Drop D</option>
+                                    <option value="dropcs">Drop C♯</option>
+                                    <option value="dropc">Drop C</option>
+                                    <option value="dropb">Drop B</option>
+                                    <option value="dadgad">DADGAD</option>
+                                    <option value="openg">Open G</option>
+                                    <option value="opend">Open D</option>
+                                    <option value="opene">Open E</option>
+                                </optgroup>
+                                <optgroup label="Baixo">
+                                    <option value="b4std">4 cordas · Standard</option>
+                                    <option value="b4half">4 cordas · Meio-tom abaixo</option>
+                                    <option value="b4full">4 cordas · Um tom abaixo</option>
+                                    <option value="b4dropd">4 cordas · Drop D</option>
+                                    <option value="b4dropc">4 cordas · Drop C</option>
+                                    <option value="b5std">5 cordas · Standard</option>
+                                    <option value="b5high">5 cordas · Dó agudo</option>
+                                    <option value="b6std">6 cordas · Standard</option>
+                                </optgroup>
+                            </select>
+                        </div>
                         </div>
                     </details>
                 </div>
@@ -761,10 +790,6 @@ html:not(.light) #aiSec { background-color: #0a0a0a !important; }
 <textarea id="aiPaste" rows="3" placeholder="Cola aqui a resposta JSON da AI..." class="w-full bg-slate-950/80 text-xs text-slate-200 rounded-xl px-3 py-2 border border-slate-700 focus:border-orange-500 focus:outline-none font-mono"></textarea>
 <button type="button" onclick="applyPastedJson()" class="px-4 py-2 text-xs font-semibold bg-orange-500/20 text-orange-300 border border-orange-500/40 rounded-lg"><i class="fa-solid fa-check"></i> Criar preset a partir do JSON</button>
 <div id="aiWarn" class="hidden"></div>
-<details id="aiHistBox" class="bg-slate-950/60 border border-slate-800 rounded-xl p-3 text-xs text-slate-300">
-<summary class="cursor-pointer font-semibold text-orange-300"><i class="fa-solid fa-clock-rotate-left"></i> Histórico de timbres da AI (<span id="aiHistN">0</span>)</summary>
-<div class="mt-3 space-y-2"><div id="aiHistList" class="space-y-1.5 max-h-64 overflow-y-auto pr-1"></div>
-<button type="button" onclick="aiHistClear()" class="text-[10px] text-slate-500 hover:text-red-400 underline">Apagar o histórico</button></div></details></div>
 
                     <!-- AI SPINNER -->
                     <div id="aiStatus" class="hidden p-4 rounded-xl bg-slate-900/90 border border-slate-800 flex items-center gap-3">
@@ -774,6 +799,10 @@ html:not(.light) #aiSec { background-color: #0a0a0a !important; }
                             <p class="text-slate-400">A mapear o timbre otimizado para o Pocket Master</p>
                         </div>
                     </div>
+<details id="aiHistBox" class="bg-slate-950/60 border border-slate-800 rounded-xl p-3 text-xs text-slate-300">
+<summary class="cursor-pointer font-semibold text-orange-300"><i class="fa-solid fa-clock-rotate-left"></i> Histórico de timbres da AI (<span id="aiHistN">0</span>)</summary>
+<div class="mt-3 space-y-2"><div id="aiHistList" class="space-y-1.5 max-h-64 overflow-y-auto pr-1"></div>
+<button type="button" onclick="aiHistClear()" class="text-[10px] text-slate-500 hover:text-red-400 underline">Apagar o histórico</button></div></details></div>
                 </div>
 
                 <!-- RIGHT: FRFR SUGGESTIONS PANEL -->
@@ -4575,12 +4604,15 @@ function loadPresetToEditor(id) {
   activePresetId = id; const p = cur(); if (!p) return;
   if (p.id !== EH.id && !EH.applying) ehReset(p);
   $('editorTitle').value = p.title; $('editorArtist').value = p.artist; $('editorSong').value = p.song;
-  $('editorCategory').value = p.category; $('editorDescription').value = p.description; showPresetVolume(p);
+  $('editorCategory').value = p.category; $('editorDescription').value = p.description; $('editorTuning').value = p.tuning || ''; showPresetVolume(p);
   $('suggPickup').textContent = p.guitarTip.pickup; renderPickup(p); $('suggVolume').textContent = p.guitarTip.volume; $('suggTone').textContent = p.guitarTip.tone + ' (FRFR linear)';
+  renderSuggTuning(p);
+  renderSignalChain(p); renderModulesGrid(p); renderHowTo(p); renderPresetList();
+}
+function renderSuggTuning(p) {
   const tun = p.tuning && [...FT_TUNINGS.guitar, ...FT_TUNINGS.bass].find(t => t[0] === p.tuning);
   $('suggTuningRow').classList.toggle('hidden', !tun);
   if (tun) $('suggTuning').textContent = UI.lang === 'en' ? tun[2] : tun[1];
-  renderSignalChain(p); renderModulesGrid(p); renderHowTo(p); renderPresetList();
 }
 function chainUnits(o) { const u = []; o.forEach(k => { if (!EFFECTS_DATABASE[k].lockPos) u.push(k); else if (!u.includes('CORE')) u.push('CORE'); }); return u; }
 function chainFromUnits(u, o) { const core = o.filter(k => EFFECTS_DATABASE[k].lockPos); return u.flatMap(x => x === 'CORE' ? core : [x]); }
